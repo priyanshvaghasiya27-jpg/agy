@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub & Broadcaster</title>
+    <meta name="description" content="Track Google Cloud BigQuery release notes, filter updates by category, and easily broadcast selected updates directly to Twitter/X.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="dark-theme">
+    <div class="glow-bg"></div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-container">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="currentColor"/>
+                    </svg>
+                    <h1>BigQuery Release Notes</h1>
+                </div>
+                <p class="subtitle">Stay updated with Google Cloud BigQuery and broadcast news to your community</p>
+            </div>
+            <div class="header-right">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg class="icon spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="stats-grid">
+            <div class="stat-card" data-stat="all">
+                <div class="stat-info">
+                    <span class="stat-label">Total Updates</span>
+                    <span id="stat-total" class="stat-value">0</span>
+                </div>
+                <div class="stat-icon-wrapper bg-all">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="feature">
+                <div class="stat-info">
+                    <span class="stat-label">Features</span>
+                    <span id="stat-features" class="stat-value">0</span>
+                </div>
+                <div class="stat-icon-wrapper bg-feature">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="announcement">
+                <div class="stat-info">
+                    <span class="stat-label">Announcements</span>
+                    <span id="stat-announcements" class="stat-value">0</span>
+                </div>
+                <div class="stat-icon-wrapper bg-announcement">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="issue">
+                <div class="stat-info">
+                    <span class="stat-label">Issues & Fixes</span>
+                    <span id="stat-issues" class="stat-value">0</span>
+                </div>
+                <div class="stat-icon-wrapper bg-issue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls Section -->
+        <section class="controls-panel">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="search-input" placeholder="Search updates by keyword...">
+                <button id="clear-search-btn" class="clear-btn" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="filters-container">
+                <span class="filter-label">Filter:</span>
+                <div class="filter-pills" id="category-filters">
+                    <button class="pill active" data-category="all">All</button>
+                    <button class="pill" data-category="Feature">Features</button>
+                    <button class="pill" data-category="Announcement">Announcements</button>
+                    <button class="pill" data-category="Issue">Issues</button>
+                    <button class="pill" data-category="Changed">Changed</button>
+                    <button class="pill" data-category="Update">Others</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feed Info Bar -->
+        <div class="feed-info-bar">
+            <div class="status-indicator">
+                <span id="sync-status" class="sync-text">Loading release notes...</span>
+                <span id="cache-time" class="time-text"></span>
+            </div>
+            <div id="results-count" class="results-text"></div>
+        </div>
+
+        <!-- Release Notes Feed -->
+        <main class="feed-wrapper">
+            <!-- Loading Skeleton -->
+            <div id="feed-skeleton" class="skeleton-grid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="error-container" style="display: none;">
+                <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <h3>Oops! Something went wrong</h3>
+                <p id="error-message">We couldn't load the BigQuery release notes. Please check your connection and try again.</p>
+                <button id="retry-btn" class="btn btn-secondary">Try Again</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-container" style="display: none;">
+                <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    <line x1="9" y1="14" x2="15" y2="14"></line>
+                </svg>
+                <h3>No updates match your filters</h3>
+                <p>Try clearing your search keyword or selecting "All" categories.</p>
+                <button id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+            </div>
+
+            <!-- Feed Grid -->
+            <div id="feed-grid" class="feed-grid" style="display: none;">
+                <!-- Cards injected via JavaScript -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 BigQuery Release Notes Hub. Powered by Flask, HTML5 & CSS Grid.</p>
+            <p>Data retrieved from official Google Cloud feeds.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Twitter/X Tweet Modal -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <header class="modal-header">
+                <h3>Draft Tweet</h3>
+                <button id="close-modal-btn" class="close-modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </header>
+            
+            <div class="modal-body">
+                <!-- Mock Twitter Post UI -->
+                <div class="twitter-preview">
+                    <div class="tw-header">
+                        <div class="tw-avatar">
+                            <span class="avatar-letter">BQ</span>
+                        </div>
+                        <div class="tw-user-info">
+                            <div class="tw-name">
+                                <span>BigQuery Tracker</span>
+                                <svg class="verified-badge" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                                </svg>
+                            </div>
+                            <span class="tw-handle">@bq_release_hub</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tw-body">
+                        <textarea id="tweet-textarea" rows="6" placeholder="What's happening?"></textarea>
+                    </div>
+
+                    <!-- Embedded Attachment Preview (Simulated Tweet Card) -->
+                    <div class="tw-attachment-card">
+                        <div class="tw-card-content">
+                            <span id="tw-card-date" class="tw-card-date">June 16, 2026</span>
+                            <span id="tw-card-category" class="tw-card-category badge-announcement">Announcement</span>
+                            <p id="tw-card-snippet" class="tw-card-snippet">Table Explorer behavior is moving to the Reference panel...</p>
+                            <span class="tw-card-domain">docs.cloud.google.com</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tw-footer">
+                        <div class="char-count-wrapper">
+                            <svg class="progress-ring" width="24" height="24">
+                                <circle class="progress-ring-bg" stroke="#1f2937" stroke-width="2" fill="transparent" r="9" cx="12" cy="12"/>
+                                <circle id="progress-circle" class="progress-ring-circle" stroke="#3b82f6" stroke-width="2.5" fill="transparent" r="9" cx="12" cy="12"/>
+                            </svg>
+                            <span id="char-counter">0 / 280</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="length-alert" class="warning-alert" style="display: none;">
+                    <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Character limit exceeded! X posts are limited to 280 characters.</span>
+                </div>
+            </div>
+            
+            <footer class="modal-footer">
+                <button id="cancel-tweet-btn" class="btn btn-secondary">Cancel</button>
+                <button id="post-tweet-btn" class="btn btn-x">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <span>Post to X</span>
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Script file -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
